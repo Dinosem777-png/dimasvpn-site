@@ -91,6 +91,39 @@ async function ensureSchema(db) {
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`).run();
+
+  await ensureAccountSchema(db);
+}
+async function ensureAccountSchema(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS accounts (
+    id TEXT PRIMARY KEY, email TEXT UNIQUE, email_verified_at INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS account_identities (
+    id TEXT PRIMARY KEY, account_id TEXT NOT NULL, provider TEXT NOT NULL,
+    provider_user_id TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(provider, provider_user_id), UNIQUE(account_id, provider),
+    FOREIGN KEY(account_id) REFERENCES accounts(id)
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS account_sessions (
+    token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, last_seen_at INTEGER,
+    FOREIGN KEY(account_id) REFERENCES accounts(id)
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS email_login_codes (
+    id TEXT PRIMARY KEY, email TEXT NOT NULL, code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+    consumed_at INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS telegram_link_codes (
+    code_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at INTEGER NOT NULL,
+    consumed_at INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(account_id) REFERENCES accounts(id)
+  )`).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_account_identities_account ON account_identities(account_id)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_account_sessions_account ON account_sessions(account_id)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_email_login_codes_email ON email_login_codes(email, created_at)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_telegram_link_codes_account ON telegram_link_codes(account_id)").run();
 }
 async function readSubscription(db, telegramId) {
   return await db.prepare("SELECT * FROM vpn_subscriptions WHERE telegram_id = ?")
