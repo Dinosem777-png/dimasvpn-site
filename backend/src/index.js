@@ -36,8 +36,15 @@ export default {
 
     // Private setup diagnostic. Never expose H1 credentials to the browser.
     if (url.pathname === "/api/admin/h1-check" && request.method === "POST") {
-      if (!env.ADMIN_SETUP_KEY || request.headers.get("X-Admin-Key") !== env.ADMIN_SETUP_KEY) {
-        return json({ok:false,error:"unauthorized"},401);
+      if (!env.ADMIN_SETUP_KEY) {
+        return json({ok:false,error:"admin_key_secret_missing"},503);
+      }
+      const suppliedAdminKey = request.headers.get("X-Admin-Key");
+      if (!suppliedAdminKey) {
+        return json({ok:false,error:"admin_key_header_missing"},401);
+      }
+      if (suppliedAdminKey !== env.ADMIN_SETUP_KEY) {
+        return json({ok:false,error:"admin_key_mismatch"},401);
       }
       if (!env.H1_PANEL_BASE_URL || !env.H1_PANEL_API_TOKEN) {
         return json({ok:false,error:"h1_secrets_not_configured"},503);
