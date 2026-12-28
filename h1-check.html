@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DimasVPN — проверка H1</title>
+<style>
+:root{color-scheme:dark}body{margin:0;min-height:100vh;background:#071426;color:#eef5ff;font:16px system-ui;display:grid;place-items:center;padding:20px;box-sizing:border-box}.card{width:min(100%,480px);background:#10233b;border:1px solid #24466b;border-radius:18px;padding:24px;box-sizing:border-box}h1{font-size:23px;margin:0 0 10px}p{color:#b8c9dc;line-height:1.5}input,button{width:100%;box-sizing:border-box;border-radius:10px;padding:14px;font:inherit}input{background:#071426;border:1px solid #385777;color:white;margin:10px 0 14px}button{border:0;background:#2478df;color:white;font-weight:700}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071426;padding:14px;border-radius:10px;min-height:50px;color:#cce2ff}small{color:#91a9c2}
+</style>
+</head>
+<body><main class="card">
+<h1>DimasVPN — проверка H1</h1>
+<p>Введи свой <b>ADMIN_SETUP_KEY</b>. Ключ будет отправлен только на защищённый адрес DimasVPN Worker и не сохраняется этой страницей.</p>
+<form id="form"><input id="key" type="password" autocomplete="off" placeholder="ADMIN_SETUP_KEY" required><button id="submit" type="submit">Проверить подключение</button></form>
+<pre id="result">Ожидаю запуск проверки…</pre>
+<small>Не отправляй ключ в чат и не публикуй его.</small>
+</main>
+<script>
+const form=document.getElementById('form'),key=document.getElementById('key'),btn=document.getElementById('submit'),out=document.getElementById('result');
+form.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;out.textContent='Проверяю панель H1…';try{const r=await fetch('https://dimasvpn-site.dinosem777.workers.dev/api/admin/h1-check',{method:'POST',headers:{'X-Admin-Key':key.value}});const t=await r.text();let data;try{data=JSON.parse(t)}catch{data={response:t}}out.textContent=JSON.stringify(data,null,2);key.value='';}catch(err){out.textContent='Ошибка запроса: '+err.message;}finally{btn.disabled=false;}});
+</script></body></html>
