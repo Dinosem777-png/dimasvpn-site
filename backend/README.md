@@ -68,3 +68,17 @@ Successful response contains `subscription_url` and `expires_at`. Send that subs
 ## Deployment
 Workers Builds should use root directory `/backend` and deploy command `npm run deploy`.
 The two D1 tables used by bot provisioning are created automatically by the Worker on first bot request. Their definitions are also included in `schema.sql`.
+
+
+## Unified account foundation
+
+The Worker now creates the following additive D1 tables on the first trusted bot request:
+- `accounts` — one DimasVPN account per customer.
+- `account_identities` — links provider identities (email and Telegram) to the same account.
+- `account_sessions` — hashed session-token storage.
+- `email_login_codes` — hashed, expiring email verification codes with attempt counters.
+- `telegram_link_codes` — one-time Telegram linking challenges.
+
+This is a schema foundation only. Website email login, session endpoints, Telegram pairing endpoints, and cross-channel subscription display are not enabled yet. They must be implemented and tested before the website is advertised as supporting account login. Existing `vpn_subscriptions`, H1 client names, UUIDs, subscription URLs, and bot payment events are left intact.
+
+Email delivery is not configured. A production email sender must be verified with the chosen provider; do not put provider credentials in the website or repository. The website currently remains on GitHub Pages and the API remains on the Cloudflare Worker.
