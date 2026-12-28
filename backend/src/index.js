@@ -34,6 +34,19 @@ export default {
       return json({ok:true,service:"dimasvpn-api",database:!!env.DB ? "bound" : "not_configured"});
     }
 
+    // Safe configuration diagnostic: reports presence only, never secret values.
+    if (url.pathname === "/api/config-check" && request.method === "GET") {
+      return json({
+        ok: true,
+        bindings: {
+          DB: !!env.DB,
+          ADMIN_SETUP_KEY: !!env.ADMIN_SETUP_KEY,
+          H1_PANEL_BASE_URL: !!env.H1_PANEL_BASE_URL,
+          H1_PANEL_API_TOKEN: !!env.H1_PANEL_API_TOKEN
+        }
+      });
+    }
+
     // Private setup diagnostic. Never expose H1 credentials to the browser.
     if (url.pathname === "/api/admin/h1-check" && request.method === "POST") {
       if (!env.ADMIN_SETUP_KEY) {
