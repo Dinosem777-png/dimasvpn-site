@@ -1,0 +1,67 @@
+const SITE_ORIGIN = "https://dinosem777-png.github.io";
+
+function json(data, status=200, origin=SITE_ORIGIN) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type":"application/json; charset=utf-8",
+      "access-control-allow-origin": origin,
+      "access-control-allow-methods":"GET,POST,OPTIONS",
+      "access-control-allow-headers":"Content-Type, X-Admin-Key",
+      "vary":"Origin",
+      "cache-control":"no-store"
+    }
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    if (request.method === "OPTIONS") {
+      if (origin && origin !== SITE_ORIGIN) return new Response(null,{status:403});
+      return new Response(null,{status:204,headers:{
+        "access-control-allow-origin":SITE_ORIGIN,
+        "access-control-allow-methods":"GET,POST,OPTIONS",
+        "access-control-allow-headers":"Content-Type, X-Admin-Key",
+        "access-control-max-age":"86400",
+        "vary":"Origin"
+      }});
+    }
+    if (origin && origin !== SITE_ORIGIN) return json({ok:false,error:"origin_not_allowed"},403);
+
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({ok:true,service:"dimasvpn-api",database:!!env.DB ? "bound" : "not_configured"});
+    }
+
+    // Private setup diagnostic. Never expose H1 credentials to the browser.
+    if (url.pathname === "/api/admin/h1-check" && request.method === "POST") {
+      if (!env.ADMIN_SETUP_KEY || request.headers.get("X-Admin-Key") !== env.ADMIN_SETUP_KEY) {
+        return json({ok:false,error:"unauthorized"},401);
+      }
+      if (!env.H1_PANEL_BASE_URL || !env.H1_PANEL_API_TOKEN) {
+        return json({ok:false,error:"h1_secrets_not_configured"},503);
+      }
+      const base = env.H1_PANEL_BASE_URL.replace(/\/+$/,"");
+      const headers = { "Authorization": "Bearer " + env.H1_PANEL_API_TOKEN, "Accept":"application/json" };
+      const results = {};
+      for (const [key,path] of [["federation","/fed/lagg"],["inbounds","/inbounds"]]) {
+        try {
+          const response = await fetch(base + path,{headers,signal:AbortSignal.timeout(20000)});
+          const body = await response.json().catch(()=>({}));
+          results[key] = {http_status:response.status,ok:response.ok && body.ok !== false, data:body};
+        } catch (e) {
+          results[key] = {ok:false,error:String(e).slice(0,240)};
+        }
+      }
+      return json({ok:results.federation.ok && results.inbounds.ok,results});
+    }
+
+    // Checkout remains intentionally disabled until Paydex credentials and its
+    // verified webhook/signature contract have been configured.
+    if (url.pathname === "/api/checkout" || url.pathname === "/api/paydex/webhook") {
+      return json({ok:false,error:"payments_not_configured"},503);
+    }
+    return json({ok:false,error:"not_found"},404);
+  }
+};
