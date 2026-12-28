@@ -34,14 +34,13 @@ footer{border-top:1px solid #31527d88;margin-top:52px;padding:27px 0;color:var(-
 <div class="mascot"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><div class="orbit"></div>
 <img class="cat-art" src="assets/dimasik-vpn.png" alt="Димасик — маскот DimasVPN в короне, очках и гарнитуре" loading="eager"></div></section>
 <section class="section" id="plans"><h2>Выбери свой тариф</h2><p class="sub">Простые тарифы без скрытых условий</p><div class="grid">
-<article class="card"><h3>3 дня</h3><p>Попробовать сервис</p><div class="price">50 ₽</div><button class="btn buy" onclick="buy('3 дня — 50 ₽')">Выбрать тариф</button></article>
-<article class="card"><h3>7 дней</h3><p>На короткую поездку</p><div class="price">99 ₽</div><button class="btn buy" onclick="buy('7 дней — 99 ₽')">Выбрать тариф</button></article>
-<article class="card"><h3>30 дней</h3><p>Оптимальный вариант</p><div class="price">299 ₽</div><button class="btn buy" onclick="buy('30 дней — 299 ₽')">Выбрать тариф</button></article>
-<article class="card"><h3>3 месяца</h3><p>Больше времени — меньше забот</p><div class="price">790 ₽</div><button class="btn buy" onclick="buy('3 месяца — 790 ₽')">Выбрать тариф</button></article>
-<article class="card"><h3>Полгода 🔥</h3><p>Выгодный длительный тариф</p><div class="price">1 500 ₽</div><button class="btn buy" onclick="buy('Полгода — 1500 ₽')">Выбрать тариф</button></article>
-<article class="card"><h3>Год 👑</h3><p>Подключение надолго</p><div class="price">2 600 ₽</div><button class="btn buy" onclick="buy('Год — 2600 ₽')">Выбрать тариф</button></article>
-</div><p class="notice">Онлайн-оплата и автоматическая выдача подписки появятся после подключения платёжного сервиса и API панели. Сейчас кнопки тарифов демонстрационные.</p></section>
+<article class="card"><h3>3 дня</h3><p>Попробовать сервис</p><div class="price">50 ₽</div><button class="btn buy" onclick="buy('3d')">Выбрать тариф</button></article>
+<article class="card"><h3>7 дней</h3><p>На короткую поездку</p><div class="price">100 ₽</div><button class="btn buy" onclick="buy('7d')">Выбрать тариф</button></article>
+<article class="card"><h3>1 месяц</h3><p>Оптимальный вариант</p><div class="price">300 ₽</div><button class="btn buy" onclick="buy('1m')">Выбрать тариф</button></article>
+<article class="card"><h3>3 месяца</h3><p>Больше времени — меньше забот</p><div class="price">800 ₽</div><button class="btn buy" onclick="buy('3m')">Выбрать тариф</button></article>
+<article class="card"><h3>1 год 👑</h3><p>Подключение надолго</p><div class="price">2 000 ₽</div><button class="btn buy" onclick="buy('1y')">Выбрать тариф</button></article>
+</div><p class="notice">Личный кабинет, онлайн-оплата и автоматическая выдача VPN-подписки подключаются.</p></section>
 <section class="section"><h2>Серверы в пяти странах</h2><p class="sub">Выбирай удобное расположение</p><div class="countries"><div class="country">🇩🇪 Германия</div><div class="country">🇫🇮 Финляндия</div><div class="country">🇵🇱 Польша</div><div class="country">🇪🇸 Испания</div><div class="country">🇺🇸 США</div></div></section>
 <section class="section"><h2>Подключение — просто</h2><div class="steps"><div class="card step"><b>01</b><h3>Выбери тариф</h3><p>Определи подходящий срок подписки.</p></div><div class="card step"><b>02</b><h3>Получи подписку</h3><p>После запуска оплаты сайт выдаст персональную ссылку.</p></div><div class="card step"><b>03</b><h3>Подключись</h3><p>Добавь ссылку в совместимое VPN-приложение.</p></div></div></section>
 </main><footer><div>© 2026 DimasVPN · PersikkVpN</div><div><a href="https://t.me/Dimasik_VPNbot">Поддержка</a><a href="https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64" target="_blank" rel="noopener noreferrer">Пользовательское соглашение ↗</a><a href="https://telegra.ph/Politika-konfidencialnosti-12-07-89" target="_blank" rel="noopener noreferrer">Политика конфиденциальности ↗</a><a href="refund.html">Оплата и возвраты</a></div></footer>
-</div><script>function buy(plan){alert('Вы выбрали тариф: '+plan+'. Онлайн-оплата ещё не подключена.');}</script></body></html>
+</div><script>function buy(plan){location.href='account.html?plan='+encodeURIComponent(plan);}</script></body></html>
