@@ -89,7 +89,7 @@ export default {
       if (!env.H1_PANEL_BASE_URL || !env.H1_PANEL_API_TOKEN) {
         return json({ok:false,error:"h1_secrets_not_configured"},503);
       }
-      const base = env.H1_PANEL_BASE_URL.replace(/\\/+$/,"");
+      const base = env.H1_PANEL_BASE_URL.replace(/\/+$/,"");
       const headers = { "Authorization": "Bearer " + env.H1_PANEL_API_TOKEN, "Accept":"application/json" };
       const results = {};
       for (const [key,path] of [["federation","/fed/lagg"],["inbounds","/inbounds"]]) {
