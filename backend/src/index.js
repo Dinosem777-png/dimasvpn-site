@@ -73,7 +73,10 @@ async function h1Request(env, path, method="GET", payload=null) {
   const body = await response.json().catch(() => ({}));
   return { status: response.status, ok: response.ok && body?.ok !== false, body };
 }
+let schemaReady = null;
 async function ensureSchema(db) {
+  if (schemaReady) return schemaReady;
+  schemaReady = (async () => {
   await db.prepare(`CREATE TABLE IF NOT EXISTS vpn_subscriptions (
     telegram_id TEXT PRIMARY KEY,
     client_name TEXT NOT NULL UNIQUE,
@@ -104,6 +107,13 @@ async function ensureSchema(db) {
     ticket_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, telegram_id TEXT NOT NULL,
     expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`).run();
+  })();
+  try {
+    await schemaReady;
+  } catch (error) {
+    schemaReady = null;
+    throw error;
+  }
 }
 async function ensureAccountSchema(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS accounts (
