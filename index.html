@@ -15,13 +15,9 @@ a{color:inherit}.wrap{max-width:1160px;margin:auto;padding:22px 26px;position:re
 h1{font-size:clamp(43px,6.6vw,76px);line-height:.99;letter-spacing:-2.5px;margin:22px 0}h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 26px #ffbd3e55}.lead{color:var(--muted);font-size:18px;line-height:1.75;max-width:560px}
 .actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:15px;padding:16px 23px;font-weight:900;font-size:16px;cursor:pointer;transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-3px)}.primary{background:linear-gradient(110deg,#ffe38b,#ffb52e);color:#09204a;box-shadow:0 12px 32px #ffb52e38,0 0 22px #ffbd3e22}.secondary{border:1px solid #7bb9ff88;color:#fff;background:#0a2a5b88}
 .mascot{min-height:0;padding:12px;border:1px solid #3c9bff99;border-radius:34px;background:radial-gradient(ellipse at 50% 30%,#1475db 0,#0a367b 48%,#061a43 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 30px 90px #0008,0 0 50px #087bff24,inset 0 0 45px #48a8ff18}
-.mascot:before,.mascot:after{display:none}
-.orbit{display:none}
-.cat-art{position:relative;z-index:2;display:block;width:100%;max-width:480px;height:auto;object-fit:contain;border-radius:18px;filter:drop-shadow(0 18px 26px #0008)}
-.mascot-label{display:none}
-.spark{display:none}
+.mascot:before,.mascot:after{display:none}.orbit{display:none}.cat-art{position:relative;z-index:2;display:block;width:100%;max-width:480px;height:auto;object-fit:contain;border-radius:18px;filter:drop-shadow(0 18px 26px #0008)}.mascot-label{display:none}.spark{display:none}
 .section{padding:42px 0}.section h2{font-size:clamp(29px,4vw,40px);margin:0 0 10px;letter-spacing:-.8px}.sub{color:var(--muted);margin:0 0 25px;font-size:16px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.card{background:linear-gradient(145deg,#0b2c65e8,#06183eeF);border:1px solid #3e78bd77;border-radius:21px;padding:23px;box-shadow:0 14px 35px #0003;transition:.22s;position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#39baff,transparent);opacity:.7}.card:hover{transform:translateY(-5px);border-color:#5bbdff;box-shadow:0 18px 40px #00102d99,0 0 22px #168cff22}.card h3{margin:0 0 8px;font-size:20px}.price{font-size:32px;font-weight:1000;color:var(--gold);margin:17px 0 15px;text-shadow:0 0 20px #ffbf3e22}.card p{color:var(--muted);min-height:25px;margin:0}.buy{width:100%;background:linear-gradient(110deg,#147eff,#0750c4);color:#fff;border:1px solid #66baff66;padding:13px}.notice{font-size:13px;color:#91abd4;margin-top:17px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.card{background:linear-gradient(145deg,#0b2c65e8,#06183eeF);border:1px solid #3e78bd77;border-radius:21px;padding:23px;box-shadow:0 14px 35px #0003;transition:.22s;position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#39baff,transparent);opacity:.7}.card:hover{transform:translateY(-5px);border-color:#5bbdff;box-shadow:0 18px 40px #00102d99,0 0 22px #168cff22}.card h3{margin:0 0 8px;font-size:20px}.price{font-size:32px;font-weight:1000;color:var(--gold);margin:17px 0 15px;text-shadow:0 0 20px #ffbf3e22}.card p{color:var(--muted);min-height:25px;margin:0}.buy{width:100%;background:linear-gradient(110deg,#147eff,#0750c4);color:#fff;border:1px solid #66baff66;padding:13px;margin-top:9px}.pay{width:100%;background:linear-gradient(110deg,#ffe38b,#ffb52e);color:#09204a;padding:13px;margin-top:10px}.pay:disabled{opacity:.7;cursor:wait;transform:none}.notice{font-size:13px;color:#91abd4;margin-top:17px;line-height:1.6}.checkout-message{display:none;margin-top:12px;color:#ffd98a;font-size:13px;line-height:1.5}
 .countries{display:flex;gap:11px;flex-wrap:wrap}.country{padding:13px 17px;background:#0b2a5dcc;border:1px solid #3976bb88;border-radius:13px;font-weight:700;box-shadow:inset 0 0 18px #3a91ff0a}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.step b{color:var(--gold);font-size:26px}.step h3{margin:10px 0}.step p{color:var(--muted);line-height:1.6;margin-bottom:0}
 footer{border-top:1px solid #31527d88;margin-top:52px;padding:27px 0;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}footer a{margin-right:15px;text-decoration:none}footer a:hover{color:var(--gold)}
@@ -31,16 +27,47 @@ footer{border-top:1px solid #31527d88;margin-top:52px;padding:27px 0;color:var(-
 <header class="nav"><div class="brand">DIMAS<span>VPN</span></div><a class="tg" href="https://t.me/Dimasik_VPNbot">Telegram-бот ↗</a></header>
 <main>
 <section class="hero"><div class="hero-copy"><div class="tag">Свобода подключения · Защита данных</div><h1>Твой интернет.<br><em>Твои правила.</em></h1><p class="lead">DimasVPN — сервис платного VPN-доступа к серверам в нескольких странах. После оформления пользователь получает персональную ссылку подписки для совместимого приложения.</p><div class="actions"><a class="btn primary" href="#plans">Выбрать тариф</a><a class="btn secondary" href="https://t.me/Dimasik_VPNbot">Открыть бота ↗</a></div></div>
-<div class="mascot"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><div class="orbit"></div>
-<img class="cat-art" src="assets/dimasik-vpn.png" alt="Димасик — маскот DimasVPN в короне, очках и гарнитуре" loading="eager"></div></section>
+<div class="mascot"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><div class="orbit"></div><img class="cat-art" src="assets/dimasik-vpn.png" alt="Димасик — маскот DimasVPN в короне, очках и гарнитуре" loading="eager"></div></section>
 <section class="section" id="plans"><h2>Выбери свой тариф</h2><p class="sub">Простые тарифы без скрытых условий</p><div class="grid">
-<article class="card"><h3>3 дня</h3><p>Попробовать сервис</p><div class="price">50 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a></article>
-<article class="card"><h3>7 дней</h3><p>На короткую поездку</p><div class="price">100 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a></article>
-<article class="card"><h3>1 месяц</h3><p>Оптимальный вариант</p><div class="price">300 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a></article>
-<article class="card"><h3>3 месяца</h3><p>Больше времени — меньше забот</p><div class="price">800 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a></article>
-<article class="card"><h3>1 год 👑</h3><p>Подключение надолго</p><div class="price">2 000 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a></article>
-</div><p class="notice">Онлайн-оплата на сайте будет включена после согласования платёжного провайдера. Пока оформление и поддержка доступны через официальный Telegram-бот.</p></section>
+<article class="card"><h3>3 дня</h3><p>Попробовать сервис</p><div class="price">50 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a><button class="btn pay" type="button" data-plan="3d">Оплатить на сайте</button><div class="checkout-message" aria-live="polite"></div></article>
+<article class="card"><h3>7 дней</h3><p>На короткую поездку</p><div class="price">100 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a><button class="btn pay" type="button" data-plan="7d">Оплатить на сайте</button><div class="checkout-message" aria-live="polite"></div></article>
+<article class="card"><h3>1 месяц</h3><p>Оптимальный вариант</p><div class="price">300 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a><button class="btn pay" type="button" data-plan="1m">Оплатить на сайте</button><div class="checkout-message" aria-live="polite"></div></article>
+<article class="card"><h3>3 месяца</h3><p>Больше времени — меньше забот</p><div class="price">800 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a><button class="btn pay" type="button" data-plan="3m">Оплатить на сайте</button><div class="checkout-message" aria-live="polite"></div></article>
+<article class="card"><h3>1 год 👑</h3><p>Подключение надолго</p><div class="price">2 000 ₽</div><a class="btn buy" href="https://t.me/Dimasik_VPNbot">Оформить в боте ↗</a><button class="btn pay" type="button" data-plan="1y">Оплатить на сайте</button><div class="checkout-message" aria-live="polite"></div></article>
+</div><p class="notice">Кнопки оплаты подготовлены для подключения RollyPay. До завершения настройки платёжного провайдера оплата на сайте недоступна; оформление доступно через официальный Telegram-бот.</p></section>
 <section class="section"><h2>Серверы в пяти странах</h2><p class="sub">Выбирай удобное расположение</p><div class="countries"><div class="country">🇩🇪 Германия</div><div class="country">🇫🇮 Финляндия</div><div class="country">🇵🇱 Польша</div><div class="country">🇪🇸 Испания</div><div class="country">🇺🇸 США</div></div></section>
-<section class="section"><h2>Подключение — просто</h2><div class="steps"><div class="card step"><b>01</b><h3>Выбери тариф</h3><p>Определи подходящий срок подписки.</p></div><div class="card step"><b>02</b><h3>Получи подписку</h3><p>После запуска оплаты сайт выдаст персональную ссылку.</p></div><div class="card step"><b>03</b><h3>Подключись</h3><p>Добавь ссылку в совместимое VPN-приложение.</p></div></div></section>
+<section class="section"><h2>Подключение — просто</h2><div class="steps"><div class="card step"><b>01</b><h3>Выбери тариф</h3><p>Определи подходящий срок подписки.</p></div><div class="card step"><b>02</b><h3>Получи подписку</h3><p>После подтверждения оплаты сайт выдаст персональную ссылку.</p></div><div class="card step"><b>03</b><h3>Подключись</h3><p>Добавь ссылку в совместимое VPN-приложение.</p></div></div></section>
 </main><footer><div>© 2026 DimasVPN · PersikkVpN</div><div><a href="https://t.me/Dimasik_VPNbot">Поддержка</a><a href="offer.html">Публичная оферта</a><a href="privacy.html">Политика конфиденциальности</a><a href="refund.html">Оплата и возвраты</a></div></footer>
-</div></body></html>
+</div>
+<script>
+const CHECKOUT_API = "https://dimasvpn-site.dinosem777.workers.dev/api/checkout";
+document.querySelectorAll("[data-plan]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const card = button.closest(".card");
+    const message = card.querySelector(".checkout-message");
+    button.disabled = true;
+    button.textContent = "Проверяем оплату…";
+    message.style.display = "block";
+    message.textContent = "Подключаем платёжный сервис. Если оплата ещё не активирована, воспользуйтесь Telegram-ботом.";
+    try {
+      const response = await fetch(CHECKOUT_API, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({plan_code: button.dataset.plan})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.ok && result.pay_url) {
+        window.location.href = result.pay_url;
+        return;
+      }
+      message.textContent = "Онлайн-оплата пока не подключена. Сейчас можно оформить тариф через Telegram-бот.";
+    } catch {
+      message.textContent = "Не удалось связаться с платёжным сервисом. Оформите тариф через Telegram-бот.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Оплатить на сайте";
+    }
+  });
+});
+</script>
+</body></html>
