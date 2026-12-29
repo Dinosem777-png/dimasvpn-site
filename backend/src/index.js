@@ -1,4 +1,7 @@
-const SITE_ORIGIN = "https://dinosem777-png.github.io";
+const SITE_ORIGIN = "https://dimasvpn.pages.dev";
+const TELEGRAM_REDIRECT_URI = "https://dimasvpn-site.dinosem777.workers.dev/auth/telegram/callback";
+const TELEGRAM_ISSUER = "https://oauth.telegram.org";
+const TELEGRAM_DEFAULT_CLIENT_ID = "9010904754";
 
 const PLANS = {
   "3d": { days: 3, amount: 50 },
@@ -93,6 +96,14 @@ async function ensureSchema(db) {
   )`).run();
 
   await ensureAccountSchema(db);
+  await db.prepare(`CREATE TABLE IF NOT EXISTS telegram_oauth_states (
+    state_hash TEXT PRIMARY KEY, verifier TEXT NOT NULL, nonce TEXT NOT NULL,
+    expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS telegram_login_tickets (
+    ticket_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, telegram_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`).run();
 }
 async function ensureAccountSchema(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS accounts (
@@ -315,6 +326,166 @@ async function subscriptionStatus(request, env) {
   });
 }
 
+
+function b64url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+}
+function decodeB64url(value) {
+  const normalized = value.replace(/-/g,"+").replace(/_/g,"/");
+  const binary = atob(normalized + "=".repeat((4-normalized.length%4)%4));
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+function randomString(size=32) {
+  const bytes = crypto.getRandomValues(new Uint8Array(size));
+  return b64url(bytes);
+}
+async function hashHex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2,"0")).join("");
+}
+async function hashB64(value) {
+  return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))));
+}
+function decodeJwtPart(part) {
+  return JSON.parse(new TextDecoder().decode(decodeB64url(part)));
+}
+async function verifyTelegramIdToken(token, clientId, expectedNonce) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) throw new Error("invalid_id_token");
+  const header = decodeJwtPart(parts[0]);
+  const claims = decodeJwtPart(parts[1]);
+  if (header.alg !== "RS256" || !header.kid) throw new Error("unexpected_signing_algorithm");
+  const jwksResponse = await fetch(TELEGRAM_ISSUER + "/.well-known/jwks.json", { cf:{cacheTtl:300,cacheEverything:true} });
+  if (!jwksResponse.ok) throw new Error("jwks_unavailable");
+  const jwks = await jwksResponse.json();
+  const jwk = (jwks.keys || []).find(key => key.kid === header.kid && key.kty === "RSA");
+  if (!jwk) throw new Error("signing_key_not_found");
+  const publicKey = await crypto.subtle.importKey("jwk", jwk, {
+    name:"RSASSA-PKCS1-v1_5", hash:"SHA-256"
+  }, false, ["verify"]);
+  const signedData = new TextEncoder().encode(parts[0] + "." + parts[1]);
+  const valid = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5", publicKey, decodeB64url(parts[2]), signedData
+  );
+  const now = Math.floor(Date.now()/1000);
+  const audOk = Array.isArray(claims.aud) ? claims.aud.includes(clientId) : claims.aud === clientId;
+  if (!valid || claims.iss !== TELEGRAM_ISSUER || !audOk ||
+      !Number.isFinite(claims.exp) || claims.exp <= now ||
+      !Number.isFinite(claims.iat) || claims.iat > now + 60 ||
+      claims.nonce !== expectedNonce || !/^\\d{5,20}$/.test(String(claims.sub || ""))) {
+    throw new Error("id_token_validation_failed");
+  }
+  return claims;
+}
+async function telegramStart(env) {
+  const clientId = String(env.TELEGRAM_CLIENT_ID || TELEGRAM_DEFAULT_CLIENT_ID);
+  if (!env.TELEGRAM_CLIENT_SECRET) return new Response("Telegram login is not configured", {status:503});
+  const state = randomString(32), nonce = randomString(32), verifier = randomString(48);
+  const stateHash = await hashHex(state);
+  await ensureSchema(env.DB);
+  await env.DB.prepare("DELETE FROM telegram_oauth_states WHERE expires_at <= ?").bind(Math.floor(Date.now()/1000)).run();
+  await env.DB.prepare("INSERT INTO telegram_oauth_states (state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)")
+    .bind(stateHash,verifier,nonce,Math.floor(Date.now()/1000)+600).run();
+  const challenge = await hashB64(verifier);
+  const auth = new URL(TELEGRAM_ISSUER + "/auth");
+  auth.search = new URLSearchParams({
+    client_id:clientId, redirect_uri:TELEGRAM_REDIRECT_URI,
+    response_type:"code", scope:"openid profile", state,
+    nonce, code_challenge:challenge, code_challenge_method:"S256"
+  }).toString();
+  return Response.redirect(auth.toString(), 302);
+}
+async function telegramCallback(request, env) {
+  const url = new URL(request.url);
+  const fail = code => Response.redirect(SITE_ORIGIN + "/?telegram_error=" + encodeURIComponent(code), 302);
+  if (url.searchParams.has("error")) return fail("login_cancelled");
+  const code = url.searchParams.get("code") || "";
+  const state = url.searchParams.get("state") || "";
+  if (!code || !state || !env.TELEGRAM_CLIENT_SECRET || !env.DB) return fail("login_not_configured");
+  try {
+    await ensureSchema(env.DB);
+    const stateHash = await hashHex(state);
+    const saved = await env.DB.prepare("SELECT * FROM telegram_oauth_states WHERE state_hash = ? AND expires_at > ?")
+      .bind(stateHash,Math.floor(Date.now()/1000)).first();
+    if (!saved) return fail("invalid_or_expired_state");
+    await env.DB.prepare("DELETE FROM telegram_oauth_states WHERE state_hash = ?").bind(stateHash).run();
+    const clientId = String(env.TELEGRAM_CLIENT_ID || TELEGRAM_DEFAULT_CLIENT_ID);
+    const basic = btoa(clientId + ":" + env.TELEGRAM_CLIENT_SECRET);
+    const tokenResponse = await fetch(TELEGRAM_ISSUER + "/token", {
+      method:"POST",
+      headers:{"content-type":"application/x-www-form-urlencoded","authorization":"Basic " + basic},
+      body:new URLSearchParams({
+        grant_type:"authorization_code",code,redirect_uri:TELEGRAM_REDIRECT_URI,
+        client_id:clientId,code_verifier:saved.verifier
+      })
+    });
+    const tokenData = await tokenResponse.json().catch(() => ({}));
+    if (!tokenResponse.ok || !tokenData.id_token) return fail("token_exchange_failed");
+    const claims = await verifyTelegramIdToken(tokenData.id_token,clientId,saved.nonce);
+    const telegramId = String(claims.sub);
+    let identity = await env.DB.prepare(
+      "SELECT account_id FROM account_identities WHERE provider = 'telegram' AND provider_user_id = ?"
+    ).bind(telegramId).first();
+    let accountId = identity?.account_id;
+    if (!accountId) {
+      accountId = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO accounts (id) VALUES (?)").bind(accountId).run();
+      await env.DB.prepare(
+        "INSERT INTO account_identities (id,account_id,provider,provider_user_id) VALUES (?,?,'telegram',?)"
+      ).bind(crypto.randomUUID(),accountId,telegramId).run();
+    }
+    const ticket = randomString(32);
+    await env.DB.prepare("INSERT INTO telegram_login_tickets (ticket_hash,account_id,telegram_id,expires_at) VALUES (?,?,?,?)")
+      .bind(await hashHex(ticket),accountId,telegramId,Math.floor(Date.now()/1000)+120).run();
+    return Response.redirect(SITE_ORIGIN + "/?telegram_ticket=" + encodeURIComponent(ticket),302);
+  } catch {
+    return fail("telegram_login_failed");
+  }
+}
+async function telegramExchange(request, env) {
+  if (!env.DB) return json({ok:false,error:"database_not_configured"},503);
+  let input;
+  try { input = await request.json(); } catch { return json({ok:false,error:"invalid_json"},400); }
+  const ticket = String(input?.ticket || "");
+  if (!/^[A-Za-z0-9_-]{30,100}$/.test(ticket)) return json({ok:false,error:"invalid_ticket"},400);
+  await ensureSchema(env.DB);
+  const ticketHash = await hashHex(ticket);
+  const row = await env.DB.prepare(
+    "SELECT * FROM telegram_login_tickets WHERE ticket_hash = ? AND expires_at > ?"
+  ).bind(ticketHash,Math.floor(Date.now()/1000)).first();
+  if (!row) return json({ok:false,error:"ticket_expired"},401);
+  await env.DB.prepare("DELETE FROM telegram_login_tickets WHERE ticket_hash = ?").bind(ticketHash).run();
+  const sessionToken = randomString(32);
+  const expiresAt = Math.floor(Date.now()/1000)+30*86400;
+  await env.DB.prepare("INSERT INTO account_sessions (token_hash,account_id,expires_at) VALUES (?,?,?)")
+    .bind(await hashHex(sessionToken),row.account_id,expiresAt).run();
+  return json({ok:true,session_token:sessionToken,expires_at:expiresAt,telegram_id:row.telegram_id});
+}
+async function accountMe(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!token || !env.DB) return json({ok:false,error:"unauthorized"},401);
+  await ensureSchema(env.DB);
+  const tokenHash = await hashHex(token);
+  const session = await env.DB.prepare(
+    "SELECT s.account_id FROM account_sessions s WHERE s.token_hash = ? AND s.expires_at > ?"
+  ).bind(tokenHash,Math.floor(Date.now()/1000)).first();
+  if (!session) return json({ok:false,error:"session_expired"},401);
+  await env.DB.prepare("UPDATE account_sessions SET last_seen_at = ? WHERE token_hash = ?")
+    .bind(Math.floor(Date.now()/1000),tokenHash).run();
+  const identity = await env.DB.prepare(
+    "SELECT provider_user_id FROM account_identities WHERE account_id = ? AND provider = 'telegram'"
+  ).bind(session.account_id).first();
+  if (!identity) return json({ok:false,error:"telegram_identity_missing"},404);
+  const sub = await readSubscription(env.DB,String(identity.provider_user_id));
+  return json({ok:true,account:{telegram_id:String(identity.provider_user_id)},subscription:sub ? {
+    active:sub.status === "active" && Number(sub.expires_at) > Math.floor(Date.now()/1000),
+    expires_at:Number(sub.expires_at),subscription_url:sub.subscription_url || null
+  } : null});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -331,6 +502,10 @@ export default {
     }
     if (origin && origin !== SITE_ORIGIN) return json({ok:false,error:"origin_not_allowed"},403);
 
+    if (url.pathname === "/auth/telegram/start" && request.method === "GET") return await telegramStart(env);
+    if (url.pathname === "/auth/telegram/callback" && request.method === "GET") return await telegramCallback(request,env);
+    if (url.pathname === "/api/auth/telegram/exchange" && request.method === "POST") return await telegramExchange(request,env);
+    if (url.pathname === "/api/account/me" && request.method === "GET") return await accountMe(request,env);
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ok:true,service:"dimasvpn-api",database:!!env.DB ? "bound" : "not_configured"});
     }
@@ -338,6 +513,8 @@ export default {
       return json({ok:true,bindings:{
         DB:!!env.DB, ADMIN_SETUP_KEY:!!env.ADMIN_SETUP_KEY,
         BOT_API_KEY:!!env.BOT_API_KEY,
+        TELEGRAM_CLIENT_ID:!!(env.TELEGRAM_CLIENT_ID || TELEGRAM_DEFAULT_CLIENT_ID),
+        TELEGRAM_CLIENT_SECRET:!!env.TELEGRAM_CLIENT_SECRET,
         H1_PANEL_BASE_URL:!!env.H1_PANEL_BASE_URL,
         H1_PANEL_API_TOKEN:!!env.H1_PANEL_API_TOKEN
       }});
