@@ -26,6 +26,7 @@ footer{border-top:1px solid #31527d88;margin-top:52px;padding:27px 0;color:var(-
 <body><div class="wrap">
 <header class="nav"><div class="brand">DIMAS<span>VPN</span></div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><a class="login-btn" id="loginButton" href="https://dimasvpn-site.dinosem777.workers.dev/auth/telegram/start">Войти через Telegram</a><a class="tg" href="https://t.me/Dimasik_VPNbot">Telegram-бот ↗</a></div></header>
 <main>
+<section class="account-box" id="accountBox" aria-live="polite"><h2>Личный кабинет DimasVPN</h2><p id="accountStatus">Загрузка аккаунта…</p><div id="subscriptionInfo"></div><div class="account-actions"><button type="button" id="refreshAccount">Обновить</button><button type="button" id="logoutAccount">Выйти</button></div></section>
 <section class="hero"><div class="hero-copy"><div class="tag">Свобода подключения · Защита данных</div><h1>Твой интернет.<br><em>Твои правила.</em></h1><p class="lead">DimasVPN — сервис платного VPN-доступа к серверам в нескольких странах. После оформления пользователь получает персональную ссылку подписки для совместимого приложения.</p><div class="actions"><a class="btn primary" href="#plans">Выбрать тариф</a><a class="btn secondary" href="https://t.me/Dimasik_VPNbot">Открыть бота ↗</a></div></div>
 <div class="mascot"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><div class="orbit"></div><img class="cat-art" src="assets/dimasik-vpn.png" alt="Димасик — маскот DimasVPN в короне, очках и гарнитуре" loading="eager"></div></section>
 <section class="section" id="plans"><h2>Выбери свой тариф</h2><p class="sub">Простые тарифы без скрытых условий</p><div class="grid">
@@ -40,6 +41,71 @@ footer{border-top:1px solid #31527d88;margin-top:52px;padding:27px 0;color:var(-
 </main><footer><div>© 2026 DimasVPN · PersikkVpN</div><div><a href="https://t.me/Dimasik_VPNbot">Поддержка</a><a href="https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a><a href="https://telegra.ph/Politika-konfidencialnosti-12-07-89" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><a href="refund.html">Оплата и возвраты</a></div></footer>
 </div>
 <script>
+const AUTH_API = "https://dimasvpn-site.dinosem777.workers.dev";
+const accountBox = document.getElementById("accountBox");
+const accountStatus = document.getElementById("accountStatus");
+const subscriptionInfo = document.getElementById("subscriptionInfo");
+const loginButton = document.getElementById("loginButton");
+async function loadAccount() {
+  const token = localStorage.getItem("dimasvpn_session");
+  if (!token) { accountBox.style.display = "none"; loginButton.style.display = "inline-flex"; return; }
+  try {
+    const response = await fetch(AUTH_API + "/api/account/me", {headers:{Authorization:"Bearer " + token}});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error("session_invalid");
+    accountBox.style.display = "block";
+    loginButton.style.display = "none";
+    accountStatus.textContent = "Вы вошли через Telegram · ID " + data.account.telegram_id;
+    if (data.subscription) {
+      const expires = new Date(data.subscription.expires_at * 1000).toLocaleString("ru-RU");
+      if (data.subscription.active) {
+        subscriptionInfo.innerHTML = '<p>Подписка активна до <b>' + expires + '</b></p>' + (data.subscription.subscription_url ? '<p>Ссылка для Happ / Hiddify:<br><a target="_blank" rel="noopener noreferrer"></a></p>' : '');
+        const link = subscriptionInfo.querySelector("a");
+        if (link) { link.href = data.subscription.subscription_url; link.textContent = data.subscription.subscription_url; }
+      } else {
+        subscriptionInfo.textContent = "Подписка найдена, но срок её действия закончился: " + expires;
+      }
+    } else {
+      subscriptionInfo.textContent = "Активная подписка пока не найдена. Оформить её можно в Telegram-боте.";
+    }
+  } catch {
+    localStorage.removeItem("dimasvpn_session");
+    accountBox.style.display = "none";
+    loginButton.style.display = "inline-flex";
+  }
+}
+(async () => {
+  const params = new URLSearchParams(location.search);
+  const ticket = params.get("telegram_ticket");
+  if (ticket) {
+    history.replaceState({}, "", location.pathname + location.hash);
+    accountBox.style.display = "block";
+    accountStatus.textContent = "Завершаем вход через Telegram…";
+    try {
+      const response = await fetch(AUTH_API + "/api/auth/telegram/exchange", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ticket})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error("exchange_failed");
+      localStorage.setItem("dimasvpn_session",result.session_token);
+    } catch {
+      accountStatus.textContent = "Не удалось завершить вход. Попробуйте войти ещё раз.";
+    }
+  }
+  if (params.has("telegram_error")) {
+    history.replaceState({}, "", location.pathname + location.hash);
+    accountBox.style.display = "block";
+    accountStatus.textContent = "Вход через Telegram не завершён. Попробуйте ещё раз.";
+  }
+  await loadAccount();
+})();
+document.getElementById("refreshAccount").addEventListener("click",loadAccount);
+document.getElementById("logoutAccount").addEventListener("click",() => {
+  localStorage.removeItem("dimasvpn_session");
+  loadAccount();
+});
+
 const CHECKOUT_API = "https://dimasvpn-site.dinosem777.workers.dev/api/checkout";
 document.querySelectorAll("[data-plan]").forEach((button) => {
   button.addEventListener("click", async () => {
