@@ -330,7 +330,7 @@ async function subscriptionStatus(request, env) {
 function b64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
 function decodeB64url(value) {
   const normalized = value.replace(/-/g,"+").replace(/_/g,"/");
@@ -374,14 +374,14 @@ async function verifyTelegramIdToken(token, clientId, expectedNonce) {
   if (!valid || claims.iss !== TELEGRAM_ISSUER || !audOk ||
       !Number.isFinite(claims.exp) || claims.exp <= now ||
       !Number.isFinite(claims.iat) || claims.iat > now + 60 ||
-      claims.nonce !== expectedNonce || !/^\\d{5,20}$/.test(String(claims.sub || ""))) {
+      claims.nonce !== expectedNonce || !/^\d{5,20}$/.test(String(claims.sub || ""))) {
     throw new Error("id_token_validation_failed");
   }
   return claims;
 }
 async function telegramStart(env) {
   const clientId = String(env.TELEGRAM_CLIENT_ID || TELEGRAM_DEFAULT_CLIENT_ID);
-  if (!env.TELEGRAM_CLIENT_SECRET) return new Response("Telegram login is not configured", {status:503});
+  if (!env.DB || !env.TELEGRAM_CLIENT_SECRET) return new Response("Telegram login is not configured", {status:503});
   const state = randomString(32), nonce = randomString(32), verifier = randomString(48);
   const stateHash = await hashHex(state);
   await ensureSchema(env.DB);
