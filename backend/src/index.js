@@ -18,7 +18,7 @@ function json(data, status=200, origin=SITE_ORIGIN) {
       "content-type":"application/json; charset=utf-8",
       "access-control-allow-origin": origin,
       "access-control-allow-methods":"GET,POST,OPTIONS",
-      "access-control-allow-headers":"Content-Type, X-Admin-Key, X-Bot-Key",
+      "access-control-allow-headers":"Content-Type, Authorization, X-Admin-Key, X-Bot-Key",
       "vary":"Origin",
       "cache-control":"no-store"
     }
@@ -495,7 +495,7 @@ export default {
       return new Response(null,{status:204,headers:{
         "access-control-allow-origin":SITE_ORIGIN,
         "access-control-allow-methods":"GET,POST,OPTIONS",
-        "access-control-allow-headers":"Content-Type, X-Admin-Key, X-Bot-Key",
+        "access-control-allow-headers":"Content-Type, Authorization, X-Admin-Key, X-Bot-Key",
         "access-control-max-age":"86400",
         "vary":"Origin"
       }});
