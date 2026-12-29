@@ -395,7 +395,7 @@ async function telegramStart(env) {
   const state = randomString(32), nonce = randomString(32), verifier = randomString(48);
   const stateHash = await hashHex(state);
   await ensureSchema(env.DB);
-  await env.DB.prepare("DELETE FROM telegram_oauth_states WHERE expires_at <= ?").bind(Math.floor(Date.now()/1000)).run();
+  // Expired OAuth states are ignored by the callback; avoid a table-wide DELETE on every login.
   await env.DB.prepare("INSERT INTO telegram_oauth_states (state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)")
     .bind(stateHash,verifier,nonce,Math.floor(Date.now()/1000)+600).run();
   const challenge = await hashB64(verifier);
